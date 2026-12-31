@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BajaRingan" />
+  <title>Kalkulator Optimasi Pemotongan Baja Ringan</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <link id="pwa-icon" rel="icon" type="image/svg+xml" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --waste: #cbd5e1;
+      --kerf: #0f172a;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.92;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 300px;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.86rem;
+      vertical-align: middle;
+    }
+
+    th {
+      font-weight: 700;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-box {
+      border-radius: 10px;
+      padding: 12px;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .summary-box.reng {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .summary-box .title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .summary-box .big {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 2px 0 4px;
+      color: var(--text);
+    }
+
+    .summary-box .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .group-header {
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin: 14px 0 10px;
+      border-left: 4px solid var(--primary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 12px;
+    }
+
+    .group-header.reng {
+      border-left-color: var(--accent);
+    }
+
+    .bar-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #fff;
+      page-break-inside: avoid;
+    }
+
+    .bar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge.reng {
+      background: #ccfbf1;
+      color: #115e59;
+    }
+
+    .bar-stats {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .diagram {
+      display: flex;
+      width: 100%;
+      height: 40px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--waste);
+      margin-bottom: 6px;
+    }
+
+    .seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 2px;
+    }
+
+    .seg-kerf {
+      background: var(--kerf);
+      flex-shrink: 0;
+    }
+
+    .seg-waste {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: repeating-linear-gradient(
+        -45deg,
+        #e2e8f0,
+        #e2e8f0 5px,
+        #cbd5e1 5px,
+        #cbd5e1 10px
+      );
+      color: #334155;
+      font-size: 0.7rem;
+      font-weight: 700;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 2px;
+    }
+
+    .cut-desc {
+      font-size: 0.79rem;
+      color: #334155;
+      word-break: break-word;
+    }
+
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Mobile portrait tweaks */
+    @media (max-width: 520px) {
+      body {
+        padding: 8px;
+      }
+      header {
+        padding: 13px;
+      }
+      .card {
+        padding: 11px;
+      }
+      h1 {
+        font-size: 1.06rem;
+      }
+      th, td {
+        padding: 6px 4px;
+        font-size: 0.82rem;
+      }
+      input, select {
+        padding: 8px 7px;
+        font-size: 0.86rem;
+      }
+      .btn {
+        padding: 8px 11px;
+        font-size: 0.82rem;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1 1 auto;
+      }
+      .diagram {
+        height: 36px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+      header {
+        background: #1e3a8a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .seg, .seg-kerf, .seg-waste, .summary-box {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>Kalkulator Optimasi Pemotongan Baja Ringan</h1>
+          <p class="subtitle">Hitung kebutuhan batang &amp; skema potong hemat sisa (Kanal C &amp; Reng) — 100% Offline</p>
+        </div>
+        <div class="header-actions no-print">
+          <button class="btn btn-light" onclick="cetakLaporan()">Cetak / PDF</button>
+          <button class="btn btn-light" onclick="unduhHtmlOffline()">Unduh Offline</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="card no-print">
+      <h2>Pengaturan Bahan &amp; Alat Potong</h2>
+      <div class="settings-grid">
+        <label class="field">
+          Panjang Batang Utuh (cm)
+          <input type="number" id="stockLength" value="600" min="50" step="1" onchange="hitung()" />
+        </label>
+        <label class="field">
+          Tebal Mata Gerinda / Kerf
+          <select id="kerfSelect" onchange="toggleCustomKerf(); hitung();">
+            <option value="0">0 mm (Gunting Baja Ringan)</option>
+            <option value="1">1.0 mm (Mata Potong Tipis)</option>
+            <option value="1.2">1.2 mm (Mata Potong Standar)</option>
+            <option value="1.6">1.6 mm (Mata Potong Tebal)</option>
+            <option value="2" selected>2.0 mm (Toleransi Manual)</option>
+            <option value="custom">Kustom (mm)...</option>
+          </select>
+        </label>
+        <label class="field" id="customKerfWrap" style="display:none;">
+          Tebal Kustom (mm)
+          <input type="number" id="customKerf" value="2.5" min="0" max="10" step="0.1" oninput="hitung()" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h2>Daftar Kebutuhan Potongan</h2>
+      <div class="table-wrap">
+        <table id="inputTable">
+          <thead>
+            <tr>
+              <th style="width: 44%;">Jenis Material</th>
+              <th style="width: 24%;">Panjang (cm)</th>
+              <th style="width: 20%;">Jumlah</th>
+              <th style="width: 12%; text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="tambahBaris('Kanal C', '', 1)">+ Tambah Baris</button>
+        <button class="btn btn-outline" onclick="hitung()">Hitung Ulang</button>
+        <button class="btn btn-outline" onclick="muatContoh()">Contoh Lemari</button>
+        <button class="btn btn-outline" onclick="resetSemua()">Reset</button>
+      </div>
+      <div class="notice">
+        <strong>Tips HP Android:</strong> Jika dibuka dari folder Download, menu <em>Install app</em> di Chrome memang tidak muncul. File ini tetap berfungsi penuh secara offline di Chrome maupun lewat WebView APK.
+      </div>
+    </section>
+
+    <section class="card" id="resultCard">
+      <h2>1. Ringkasan Kebutuhan Bahan</h2>
+      <div id="summaryContainer"></div>
+
+      <h2 style="margin-top:16px;">2. Diagram &amp; Uraian Pemotongan</h2>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>Kanal C (ukuran cm)</span>
+        <span class="legend-item"><span class="swatch" style="background:#0f766e;"></span>Reng (ukuran cm)</span>
+        <span class="legend-item"><span class="swatch" style="background:#0f172a; width:6px;"></span>Celah Gerinda (Kerf)</span>
+        <span class="legend-item"><span class="swatch" style="background:#cbd5e1; border:1px solid #94a3b8;"></span>Sisa Batang (Waste)</span>
+      </div>
+      <div id="diagramsContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    // ===== Inline PWA Icon, Manifest & Service Worker =====
+    (function setupInlinePWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+        <rect width="192" height="192" rx="36" fill="#1e3a8a"/>
+        <rect x="28" y="46" width="136" height="28" rx="6" fill="#60a5fa"/>
+        <rect x="28" y="84" width="84" height="28" rx="6" fill="#34d399"/>
+        <rect x="118" y="84" width="46" height="28" rx="6" fill="#fbbf24"/>
+        <rect x="28" y="122" width="136" height="24" rx="6" fill="#e2e8f0" opacity="0.35"/>
+      </svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+      document.getElementById("pwa-icon").href = iconUrl;
+      document.getElementById("pwa-apple-icon").href = iconUrl;
+
+      const manifest = {
+        name: "Kalkulator Optimasi Pemotongan Baja Ringan",
+        short_name: "BajaRingan",
+        description: "Hitung kebutuhan batang Kanal C & Reng beserta diagram pemotongan secara offline.",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#1e3a8a",
+        icons: [
+          {
+            src: iconUrl,
+            sizes: "192x192",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+      const manifestUrl = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+      document.getElementById("pwa-manifest").href = manifestUrl;
+
+      // Daftarkan Service Worker inline hanya jika berjalan di HTTPS / localhost
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        const swCode = `
+          const CACHE_NAME = 'baja-ringan-v2';
+          self.addEventListener('install', (e) => {
+            e.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href.split('?')[0]])).catch(() => {})
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(
+              caches.match(e.request).then((res) => res || fetch(e.request).then((netRes) => {
+                const copy = netRes.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
+                return netRes;
+              }).catch(() => caches.match(e.request)))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (err) {}
+      }
+    })();
+
+    // ===== App Logic =====
+    const STORAGE_KEY = "kalkulator_baja_ringan_v2_data";
+    const C_COLORS = ["#1d4ed8", "#2563eb", "#3b82f6", "#1e40af"];
+    const R_COLORS = ["#0f766e", "#0d9488", "#14b8a6", "#115e59"];
+
+    function toggleCustomKerf() {
+      const sel = document.getElementById("kerfSelect").value;
+      document.getElementById("customKerfWrap").style.display = sel === "custom" ? "flex" : "none";
+    }
+
+    function getKerfCm() {
+      const sel = document.getElementById("kerfSelect").value;
+      const mm = sel === "custom" ? (parseFloat(document.getElementById("customKerf").value) || 0) : (parseFloat(sel) || 0);
+      return Math.max(0, mm) / 10; // mm ke cm
+    }
+
+    function fmt(num) {
+      return Number(num.toFixed(2)).toString().replace(/\.00$/, "");
+    }
+
+    function tambahBaris(material = "Kanal C", panjang = "", qty = 1) {
+      const tbody = document.getElementById("tableBody");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <select class="mat" onchange="simpanDanHitung()">
+            <option value="Kanal C" ${material === "Kanal C" ? "selected" : ""}>Kanal C</option>
+            <option value="Reng Baja Ringan" ${material === "Reng Baja Ringan" ? "selected" : ""}>Reng Baja Ringan</option>
+          </select>
+        </td>
+        <td>
+          <input type="number" class="len" min="1" step="0.1" placeholder="cm" value="${panjang}" oninput="simpanDanHitung()" />
+        </td>
+        <td>
+          <input type="number" class="qty" min="1" step="1" value="${qty}" oninput="simpanDanHitung()" />
+        </td>
+        <td style="text-align:center;">
+          <button class="btn btn-danger" onclick="hapusBaris(this)" title="Hapus">✕</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function hapusBaris(btn) {
+      const tbody = document.getElementById("tableBody");
+      if (tbody.rows.length > 1) {
+        btn.closest("tr").remove();
+      } else {
+        const row = btn.closest("tr");
+        row.querySelector(".len").value = "";
+        row.querySelector(".qty").value = 1;
+      }
+      simpanDanHitung();
+    }
+
+    function kumpulkanData() {
+      const rows = Array.from(document.querySelectorAll("#tableBody tr"));
+      return rows.map((tr) => ({
+        material: tr.querySelector(".mat").value,
+        length: parseFloat(tr.querySelector(".len").value) || 0,
+        qty: parseInt(tr.querySelector(".qty").value, 10) || 0
+      }));
+    }
+
+    function simpanData() {
+      try {
+        const payload = {
+          stockLength: document.getElementById("stockLength").value,
+          kerfSelect: document.getElementById("kerfSelect").value,
+          customKerf: document.getElementById("customKerf").value,
+          rows: kumpulkanData()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function simpanDanHitung() {
+      simpanData();
+      hitung();
+    }
+
+    function muatContoh() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+      tambahBaris("Kanal C", 200, 4);
+      tambahBaris("Kanal C", 180, 8);
+      tambahBaris("Kanal C", 40, 8);
+      tambahBaris("Reng Baja Ringan", 40, 12);
+      simpanDanHitung();
+    }
+
+    function resetSemua() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+      tambahBaris("Kanal C", "", 1);
+      simpanDanHitung();
+    }
+
+    // Best-Fit Decreasing dengan perhitungan kerf gerinda
+    function optimasiPotong(pieces, stockLen, kerfCm) {
+      const sorted = [...pieces].sort((a, b) => b - a);
+      const bins = [];
+      const terlaluPanjang = [];
+
+      for (const p of sorted) {
+        if (p <= 0) continue;
+        if (p > stockLen) {
+          terlaluPanjang.push(p);
+          continue;
+        }
+
+        let bestIdx = -1;
+        let bestRem = Infinity;
+
+        for (let i = 0; i < bins.length; i++) {
+          const b = bins[i];
+          const extra = b.cuts.length === 0 ? p : (kerfCm + p);
+          const remAfter = stockLen - (b.used + extra);
+          if (remAfter >= -1e-9 && remAfter < bestRem) {
+            bestRem = remAfter;
+            bestIdx = i;
+          }
+        }
+
+        if (bestIdx !== -1) {
+          const b = bins[bestIdx];
+          if (b.cuts.length > 0) {
+            b.used += kerfCm;
+            b.kerfTotal += kerfCm;
+          }
+          b.cuts.push(p);
+          b.used += p;
+          b.pieceTotal += p;
+        } else {
+          bins.push({
+            cuts: [p],
+            used: p,
+            pieceTotal: p,
+            kerfTotal: 0
+          });
+        }
+      }
+
+      // Perhitungan sisa & jumlah potongan aktual (kerf antar potongan)
+      bins.forEach((b) => {
+        b.waste = Math.max(0, stockLen - b.used);
+        b.cutCount = Math.max(0, b.cuts.length - 1);
+      });
+
+      return { bins, terlaluPanjang };
+    }
+
+    function hitung() {
+      const stockLen = Math.max(10, parseFloat(document.getElementById("stockLength").value) || 600);
+      const kerfCm = getKerfCm();
+      const kerfMm = kerfCm * 10;
+      const rows = kumpulkanData();
+
+      const groups = {
+        "Kanal C": [],
+        "Reng Baja Ringan": []
+      };
+
+      for (const r of rows) {
+        if (r.length > 0 && r.qty > 0) {
+          for (let i = 0; i < r.qty; i++) {
+            groups[r.material].push(r.length);
+          }
+        }
+      }
+
+      const summaryEl = document.getElementById("summaryContainer");
+      const diagEl = document.getElementById("diagramsContainer");
+      summaryEl.innerHTML = "";
+      diagEl.innerHTML = "";
+
+      const activeMaterials = Object.keys(groups).filter((m) => groups[m].length > 0);
+      if (activeMaterials.length === 0) {
+        summaryEl.innerHTML = `<div class="empty-state">Masukkan panjang dan jumlah potongan pada tabel di atas.</div>`;
+        diagEl.innerHTML = `<div class="empty-state">Diagram pemotongan akan muncul otomatis di sini.</div>`;
+        return;
+      }
+
+      const summaryGrid = document.createElement("div");
+      summaryGrid.className = "summary-grid";
+
+      activeMaterials.forEach((mat) => {
+        const isReng = mat === "Reng Baja Ringan";
+        const { bins, terlaluPanjang } = optimasiPotong(groups[mat], stockLen, kerfCm);
+
+        const totalPieces = groups[mat].length - terlaluPanjang.length;
+        const totalPieceLen = bins.reduce((s, b) => s + b.pieceTotal, 0);
+        const totalKerf = bins.reduce((s, b) => s + b.kerfTotal, 0);
+        const totalStockLen = bins.length * stockLen;
+        const totalWaste = bins.reduce((s, b) => s + b.waste, 0);
+        const eff = totalStockLen > 0 ? ((totalPieceLen / totalStockLen) * 100) : 0;
+
+        // Ringkasan box
+        const box = document.createElement("div");
+        box.className = `summary-box ${isReng ? "reng" : ""}`;
+        box.innerHTML = `
+          <div class="title">Kebutuhan ${mat} (${fmt(stockLen)} cm/batang)</div>
+          <div class="big">${bins.length} Batang</div>
+          <div class="meta">
+            Total potongan: <strong>${totalPieces} buah</strong> (${fmt(totalPieceLen)} cm)<br/>
+            Hilang mata gerinda: <strong>${fmt(totalKerf)} cm</strong> (${fmt(kerfMm)} mm/potong)<br/>
+            Total sisa bahan: <strong>${fmt(totalWaste)} cm</strong> &bull; Efisiensi: <strong>${eff.toFixed(1)}%</strong>
+          </div>
+          ${terlaluPanjang.length ? `<div class="notice" style="margin-top:6px;">Ada ${terlaluPanjang.length} potongan melebihi panjang batang (${fmt(stockLen)} cm): ${terlaluPanjang.map(fmt).join(", ")} cm</div>` : ""}
+        `;
+        summaryGrid.appendChild(box);
+
+        // Header grup diagram
+        const gHeader = document.createElement("div");
+        gHeader.className = `group-header ${isReng ? "reng" : ""}`;
+        gHeader.innerHTML = `
+          <span>Skema Pemotongan: ${mat} (${bins.length} Batang @ ${fmt(stockLen)} cm)</span>
+          <span style="font-weight:500; font-size:0.82rem;">Mata Potong: ${fmt(kerfMm)} mm</span>
+        `;
+        diagEl.appendChild(gHeader);
+
+        const palette = isReng ? R_COLORS : C_COLORS;
+
+        bins.forEach((b, idx) => {
+          const barCard = document.createElement("div");
+          barCard.className = "bar-card";
+
+          const segmentsHtml = [];
+          b.cuts.forEach((len, cIdx) => {
+            const pct = (len / stockLen) * 100;
+            const bg = palette[cIdx % palette.length];
+            const label = pct >= 9 ? `${fmt(len)}` : "";
+            segmentsHtml.push(
+              `<div class="seg" style="width:${pct}%; background:${bg};" title="Potongan ${fmt(len)} cm">${label}</div>`
+            );
+            if (cIdx < b.cuts.length - 1 && kerfCm > 0) {
+              const kPct = Math.max(0.45, (kerfCm / stockLen) * 100);
+              segmentsHtml.push(`<div class="seg-kerf" style="width:${kPct}%;" title="Kerf ${fmt(kerfMm)} mm"></div>`);
+            }
+          });
+
+          if (b.waste > 0.01) {
+            const wPct = (b.waste / stockLen) * 100;
+            const wLabel = wPct >= 10 ? `Sisa ${fmt(b.waste)}` : "";
+            segmentsHtml.push(
+              `<div class="seg-waste" style="width:${wPct}%;" title="Sisa ${fmt(b.waste)} cm">${wLabel}</div>`
+            );
+          }
+
+          barCard.innerHTML = `
+            <div class="bar-head">
+              <strong>Batang #${idx + 1}</strong>
+              <span class="badge ${isReng ? "reng" : ""}">${mat}</span>
+            </div>
+            <div class="bar-stats">
+              Terpakai: <strong>${fmt(b.used)} cm</strong> (Potongan ${fmt(b.pieceTotal)} cm + Gerinda ${fmt(b.kerfTotal)} cm) &bull;
+              Sisa: <strong>${fmt(b.waste)} cm</strong>
+            </div>
+            <div class="diagram">${segmentsHtml.join("")}</div>
+            <div class="cut-desc"><strong>Urutan potong:</strong> ${b.cuts.map((c) => `${fmt(c)} cm`).join(" &rarr; ")}</div>
+          `;
+          diagEl.appendChild(barCard);
+        });
+      });
+
+      summaryEl.appendChild(summaryGrid);
+    }
+
+    function cetakLaporan() {
+      if (window.AndroidPrint && typeof window.AndroidPrint.printPage === "function") {
+        window.AndroidPrint.printPage();
+      } else {
+        window.print();
+      }
+    }
+
+    function unduhHtmlOffline() {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kalkulator_baja_ringan_v2.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Inisialisasi saat halaman dibuka
+    (function init() {
+      let loaded = false;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (data.stockLength) document.getElementById("stockLength").value = data.stockLength;
+          if (data.kerfSelect) document.getElementById("kerfSelect").value = data.kerfSelect;
+          if (data.customKerf) document.getElementById("customKerf").value = data.customKerf;
+          toggleCustomKerf();
+          if (Array.isArray(data.rows) && data.rows.length > 0) {
+            data.rows.forEach((r) => tambahBaris(r.material, r.length || "", r.qty || 1));
+            loaded = true;
+          }
+        }
+      } catch (e) {}
+
+      if (!loaded) {
+        muatContoh();
+      } else {
+        hitung();
+      }
+    })();
+  </script>
+</body>
+</html>
